@@ -28,6 +28,7 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 - Casos de prueba del Sprint 4 en `docs/pruebas/casos-sprint-4.md` (CP-HU06-1 a CP-HU09-4, con una base de ventas para reportes) (#20).
 
 ## [0.3.0] - 2026-11-22
+- Casos de las pruebas finales del Sprint 4 (regresión, instalación, usabilidad y copia en USB) y `scripts/datos-prueba-reportes.js` para crear la base «reportes» de las pruebas manuales (#20).
 
 ### Added
 - Integración de HU-01 Registrar venta: boceto, API, carrito con total, aviso de stock, confirmación, cancelación y pruebas automatizadas; verificación de aceptación de QA en #16, con resultados en `docs/pruebas/resultados-sprint-3.md` (#14).
