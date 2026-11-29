@@ -14,6 +14,10 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 ## [Unreleased]
 
 ### Added
+- Integración de HU-06 Registrar y editar productos: boceto W4, listado y búsqueda, alta con validación compartida y edición de datos y precio en tres acciones, con vigencia para ventas nuevas y conservación del precio histórico; verificación final de aceptación a cargo de QA en #20, con resultados en `docs/pruebas/resultados-sprint-4.md` (#17).
+- Edición de datos y precio en W4 con formulario junto a la fila, precio enfocado para completar el cambio en tres acciones, validación compartida, cancelación sin cambios y confirmación de vigencia para ventas nuevas (#108).
+- Validación compartida de W2 y W4 para rechazar precios superiores a S/ 10 000 por unidad antes de enviar, con pruebas del límite y separador decimal (#107).
+- Alta de producto en W4 con los cuatro campos, validación compartida con W2, avisos junto a todos los campos faltantes, confirmación y actualización del listado; completa la interfaz pendiente del alta (#107).
 - Pestaña Del día de W5 Reportes con fecha local, resumen, productos vendidos y detalle por venta; estado sin ventas, consulta de solo lectura y pestaña Por periodo vacía para su integración posterior (#111).
 - Boceto W5 Reportes en `docs/diseno/w5-reportes.html`: dos pestañas (Del día y Por periodo), resumen de ventas con totales, tabla de productos vendidos, detalle por venta, ingresos por mes, productos más vendidos y estados vacíos (#109).
 - Pantalla W4 Productos con el listado de productos (nombre, acción terapéutica, tipo y precio por unidad) y búsqueda por nombre en la pantalla, con los mensajes de lista vacía y sin resultados (HU-06 CA1, #106).
@@ -21,6 +25,7 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 - API de edición de producto `PUT /api/productos/:id`: mismos campos y validación que el alta, `400` con `campo` si un dato no es válido, `404` si el producto no existe, y el precio nuevo rige solo para ventas futuras (#105).
 - API del reporte diario `GET /api/reportes/diario?fecha=` en `app/rutas/reportes.js`: totales, productos ordenados por nombre y detalle por venta del día (hoy por defecto), con el precio guardado en cada línea, ceros sin ventas y `400` con fecha inválida; `fechaValida` y `fechaLocal` pasan a `app/fechas.js` (#110).
 - Preparación del Sprint 4: tareas de HU-06, HU-03 y HU-09 en `docs/planificacion/tablero/issues/`, contrato de la edición de productos y de los reportes en `docs/arquitectura/api-reportes.md`, asignación detallada con dependencias y decisiones del sprint en el README del tablero (#117).
+- Casos de prueba del Sprint 4 en `docs/pruebas/casos-sprint-4.md` (CP-HU06-1 a CP-HU09-4, con una base de ventas para reportes) (#20).
 
 ## [0.3.0] - 2026-11-22
 
