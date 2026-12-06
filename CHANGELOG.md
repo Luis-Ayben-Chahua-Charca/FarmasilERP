@@ -14,6 +14,7 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 ## [Unreleased]
 
 ### Added
+- Pruebas automatizadas de aceptación de las APIs de reportes en `test/reportes-aceptacion.test.js`: reporte diario con y sin ventas, suma de diarios igual al ingreso del periodo y a sus meses, meses en 0, más vendidos por unidades, rango sin ventas, precio histórico tras editar un producto y fechas inválidas, con ventas creadas por `POST /api/ventas` y base en memoria (#115).
 - Integración de HU-03 Reporte diario de ventas: boceto W5, API del reporte diario y pestaña Del día con totales, productos vendidos y detalle por venta, estado sin ventas y consulta de solo lectura; verificación de aceptación de QA en #20 (CP-HU03-1 a CP-HU03-3 pasan), con resultados en `docs/pruebas/resultados-sprint-4.md` (#18).
 - API de productos más vendidos `GET /api/reportes/mas-vendidos?desde=&hasta=`: todos los productos del periodo con sus unidades y monto, sumando sus lotes, de mayor a menor y por nombre en empate, con la misma validación de fechas que los ingresos (#113).
 - API de ingresos por periodo `GET /api/reportes/ingresos?desde=&hasta=`: total y una fila por cada mes del rango, incluidos los meses en 0, con fechas inclusivas y `400` si falta una fecha, tiene otro formato o el inicio es posterior al fin; la validación del periodo queda lista para #113 (#112).
