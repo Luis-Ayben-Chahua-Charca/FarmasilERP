@@ -14,6 +14,9 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 ## [Unreleased]
 
 ### Added
+- Integración de HU-03 Reporte diario de ventas: boceto W5, API del reporte diario y pestaña Del día con totales, productos vendidos y detalle por venta, estado sin ventas y consulta de solo lectura; verificación de aceptación de QA en #20 (CP-HU03-1 a CP-HU03-3 pasan), con resultados en `docs/pruebas/resultados-sprint-4.md` (#18).
+- API de productos más vendidos `GET /api/reportes/mas-vendidos?desde=&hasta=`: todos los productos del periodo con sus unidades y monto, sumando sus lotes, de mayor a menor y por nombre en empate, con la misma validación de fechas que los ingresos (#113).
+- API de ingresos por periodo `GET /api/reportes/ingresos?desde=&hasta=`: total y una fila por cada mes del rango, incluidos los meses en 0, con fechas inclusivas y `400` si falta una fecha, tiene otro formato o el inicio es posterior al fin; la validación del periodo queda lista para #113 (#112).
 - Integración de HU-06 Registrar y editar productos: boceto W4, listado y búsqueda, alta con validación compartida y edición de datos y precio en tres acciones, con vigencia para ventas nuevas y conservación del precio histórico; verificación final de aceptación a cargo de QA en #20, con resultados en `docs/pruebas/resultados-sprint-4.md` (#17).
 - Edición de datos y precio en W4 con formulario junto a la fila, precio enfocado para completar el cambio en tres acciones, validación compartida, cancelación sin cambios y confirmación de vigencia para ventas nuevas (#108).
 - Validación compartida de W2 y W4 para rechazar precios superiores a S/ 10 000 por unidad antes de enviar, con pruebas del límite y separador decimal (#107).
@@ -28,6 +31,7 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 - Casos de prueba del Sprint 4 en `docs/pruebas/casos-sprint-4.md` (CP-HU06-1 a CP-HU09-4, con una base de ventas para reportes) (#20).
 
 ## [0.3.0] - 2026-11-22
+- Casos de las pruebas finales del Sprint 4 (regresión, instalación, usabilidad y copia en USB) y `scripts/datos-prueba-reportes.js` para crear la base «reportes» de las pruebas manuales (#20).
 
 ### Added
 - Integración de HU-01 Registrar venta: boceto, API, carrito con total, aviso de stock, confirmación, cancelación y pruebas automatizadas; verificación de aceptación de QA en #16, con resultados en `docs/pruebas/resultados-sprint-3.md` (#14).

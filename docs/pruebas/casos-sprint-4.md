@@ -124,7 +124,41 @@ Si en la revisión del viernes 27/11 se reduce HU-09, los casos afectados se mar
 
 ## Pruebas finales (1–2/12)
 
-La regresión de los Sprints 1–3, la instalación definitiva, la prueba de usabilidad y la copia en USB se redactan en una sección aparte antes del congelamiento.
+Se ejecutan tras el congelamiento (martes 1/12), sobre `main` con HU-06, HU-03 y HU-09 integradas (o HU-09 reducida). Se hacen en la laptop de la farmacia o, si no está disponible, en una PC con Windows x64 parecida, **sin internet** y con el Node portátil del paquete. Los resultados se registran en [`resultados-sprint-4.md`](resultados-sprint-4.md) con los identificadores F-1 a F-4.
+
+La base «reportes» de los casos anteriores se crea con `node scripts/datos-prueba-reportes.js`, que arranca la aplicación en `http://127.0.0.1:3000` con `datos/prueba-reportes.db` (nunca la base real). Ctrl+C para detenerla.
+
+### F-1 — Regresión de los Sprints 1 a 3
+
+| Campo | Contenido |
+|---|---|
+| Precondición | `main` actualizado, `npm test` en verde, base «ventas» de [`casos-sprint-3.md`](casos-sprint-3.md) para los pasos de venta y stock, y `npm run datos-prueba-stock` para el paso de clasificación. F12 → Consola y Red abiertos |
+| Pasos | 1. Menú y tiempos (R-1): recorrer las cinco opciones. 2. Ingreso de lote (R-2): ingresar `L-3002` de Amoxicilina (vence 31/12/2027, 10 u.). 3. Lote duplicado (R-3 y HU-05 CA2): repetir `L-2309` en Paracetamol y luego el mismo número en otro producto. 4. Stock y detalle por lote (R-4 y R-5): buscar «para», desplegar lotes y filtrar por categoría y tipo. 5. Ventas: repetir CP-HU01-1 a CP-HU01-4 y CP-HU02-1 y CP-HU02-2 de `casos-sprint-3.md`, en su orden de ejecución. 6. Clasificación: repetir CP-HU07-1 a CP-HU07-3 de `casos-sprint-3.md` |
+| Resultado esperado | (1) Cinco opciones y cada pantalla en menos de 2 s. (2) Amoxicilina sube 10 unidades. (3) Se rechaza con «El lote L-2309 ya está registrado para este producto.» y el stock no cambia; el mismo número en otro producto se acepta. (4) Lotes del vencimiento más próximo al más lejano y filtros que reducen la lista. (5) Los resultados de `casos-sprint-3.md`; al terminar, stock final Paracetamol **85**, Amoxicilina **61**, Ibuprofeno **4**, Loratadina **35** y Omeprazol **17**. (6) Genéricos de la A a la Z, comerciales en 12 grupos y aviso al guardar sin tipo. Consola sin errores y sin peticiones fuera de `localhost` en todo el recorrido |
+
+### F-2 — Instalación definitiva sin internet (RNF-01)
+
+| Campo | Contenido |
+|---|---|
+| Precondición | Equipo de desarrollo con Windows x64 e internet, con `node\node.exe` de Node 24 LTS de la **misma versión** que `node --version` (lo comprueba `empaquetar.bat`). Una USB. La laptop de la farmacia, sin internet |
+| Pasos | 1. En el equipo de desarrollo, ejecutar `empaquetar.bat` y comprobar que crea `dist\Farmasil`. 2. Probar `dist\Farmasil\iniciar.bat` y ver el menú. 3. Copiar `dist\Farmasil` a la USB. 4. En la laptop, copiar `Farmasil` a `C:\Farmasil`. 5. Crear el acceso directo de `iniciar.bat` en el escritorio y abrirlo. 6. Con internet desconectado: navegar por las cinco opciones y, con F12 → Red, recargar. 7. Comprobar que existe `C:\Farmasil\datos\farmasil.db`. 8. Prueba de reinicio, desde una terminal en `C:\Farmasil` con la ventana negra cerrada: `node\node.exe scripts\prueba-persistencia.js guardar`, reiniciar la laptop, `node\node.exe scripts\prueba-persistencia.js leer` y `node\node.exe scripts\prueba-persistencia.js limpiar` |
+| Resultado esperado | (1) Se crea `dist\Farmasil` sin errores. (2) y (5) Se abre una ventana negra y, en pocos segundos, el navegador con el menú de cinco opciones. (6) Cada pantalla en menos de 2 s y todas las peticiones a `localhost`. (7) El archivo existe. (8) «CORRECTO: el dato sigue disponible tras el reinicio.» y la base de prueba se elimina. Se firma el checklist de instalación de `resultados-sprint-4.md` |
+
+### F-3 — Prueba de usabilidad guiada (RNF-04)
+
+| Campo | Contenido |
+|---|---|
+| Precondición | Sistema instalado en la laptop con la base «reportes» o una copia de datos de práctica. Participan **la propietaria y una técnica**, una a la vez. Quien prueba no explica nada y solo anota |
+| Pasos | Pedir a cada persona, sin manual ni ayuda: (a) registrar una venta de dos productos, (b) registrar un ingreso de lote y (c) consultar el stock de un producto y ver sus lotes. Anotar por tarea: si la completó sin ayuda, cuánto tardó, dónde dudó y qué texto o botón no entendió |
+| Resultado esperado | Cada persona completa las tres tareas sin ayuda. Todo lo que cause duda se anota en `resultados-sprint-4.md` y se decide con Oscar si es un `bug` o queda como mejora conocida |
+
+### F-4 — Copia y restauración de los datos en una USB (RNF-03)
+
+| Campo | Contenido |
+|---|---|
+| Precondición | Sistema instalado en `C:\Farmasil` con algunos datos, y una USB. Se anota el stock de un producto antes de empezar |
+| Pasos | 1. Cerrar la aplicación (cerrar la ventana negra). 2. Copiar `C:\Farmasil\datos\farmasil.db` a la USB. 3. Abrir la aplicación y registrar una venta que cambie ese stock; cerrar de nuevo. 4. Restaurar: copiar el archivo de la USB de vuelta a `C:\Farmasil\datos\`, con la aplicación cerrada. 5. Abrir la aplicación y revisar el stock |
+| Resultado esperado | Tras restaurar, el stock vuelve al valor anotado antes de la venta y los datos del momento de la copia siguen ahí, sin errores al abrir |
 
 ## Defectos
 

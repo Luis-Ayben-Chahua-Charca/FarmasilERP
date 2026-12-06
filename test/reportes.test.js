@@ -151,3 +151,189 @@ test('el reporte es de solo lectura: no cambia ventas ni stock', async () => {
 
   assert.deepEqual(contar(), antes);
 });
+
+// Ingresos por periodo con desglose mensual (#112, HU-09 CA1 y CA3)
+
+const ingresos = (query) => request(app).get('/api/reportes/ingresos').query(query);
+
+test('suma las ventas del periodo con una fila por mes, incluido un mes sin ventas (HU-09 CA1)', async () => {
+  venta('2026-10-20 10:00:00', [[2, 10, 50]]);
+  venta('2026-12-01 09:00:00', [[3, 2, 120]]);
+  venta('2026-12-02 18:00:00', [[2, 4, 50], [3, 1, 120]]);
+
+  const res = await ingresos({ desde: '2026-10-15', hasta: '2026-12-03' });
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, {
+    desde: '2026-10-15',
+    hasta: '2026-12-03',
+    numero_ventas: 3,
+    monto_total_centimos: 500 + 240 + 320,
+    meses: [
+      { mes: '2026-10', numero_ventas: 1, monto_total_centimos: 500 },
+      { mes: '2026-11', numero_ventas: 0, monto_total_centimos: 0 },
+      { mes: '2026-12', numero_ventas: 2, monto_total_centimos: 560 },
+    ],
+  });
+});
+
+test('las fechas son inclusivas: entra el día desde y el día hasta completos', async () => {
+  venta('2026-11-09 23:59:59', [[2, 1, 50]]);
+  venta('2026-11-10 00:00:00', [[2, 2, 50]]);
+  venta('2026-11-20 23:59:59', [[2, 3, 50]]);
+  venta('2026-11-21 00:00:00', [[2, 4, 50]]);
+
+  const res = await ingresos({ desde: '2026-11-10', hasta: '2026-11-20' });
+
+  assert.equal(res.body.numero_ventas, 2);
+  assert.equal(res.body.monto_total_centimos, 250);
+});
+
+test('el total coincide con la suma de los meses y con la suma de los reportes diarios', async () => {
+  const dias = ['2026-11-28', '2026-11-30', '2026-12-01', '2026-12-03'];
+  venta(`${dias[0]} 10:00:00`, [[2, 3, 50]]);
+  venta(`${dias[1]} 11:00:00`, [[1, 4, 50], [2, 2, 50]]);
+  venta(`${dias[2]} 12:00:00`, [[3, 5, 120]]);
+  venta(`${dias[3]} 13:00:00`, [[4, 7, 30]]);
+  venta(`${dias[3]} 14:00:00`, [[2, 1, 50]]);
+
+  const periodo = (await ingresos({ desde: '2026-11-28', hasta: '2026-12-03' })).body;
+  let sumaDiarios = 0;
+  for (const dia of dias) sumaDiarios += (await diario(dia)).body.monto_total_centimos;
+
+  assert.equal(periodo.monto_total_centimos, periodo.meses.reduce((t, m) => t + m.monto_total_centimos, 0));
+  assert.equal(periodo.monto_total_centimos, sumaDiarios);
+  assert.equal(periodo.numero_ventas, 5);
+});
+
+test('un rango sin ventas devuelve ceros y sus meses en 0 (HU-09 CA3)', async () => {
+  venta('2026-09-15 10:00:00', [[2, 5, 50]]);
+
+  const res = await ingresos({ desde: '2026-11-15', hasta: '2027-01-10' });
+
+  assert.equal(res.status, 200);
+  assert.equal(res.body.numero_ventas, 0);
+  assert.equal(res.body.monto_total_centimos, 0);
+  assert.deepEqual(res.body.meses.map((m) => [m.mes, m.numero_ventas, m.monto_total_centimos]),
+    [['2026-11', 0, 0], ['2026-12', 0, 0], ['2027-01', 0, 0]]);
+});
+
+test('un periodo dentro de un solo mes trae una sola fila', async () => {
+  venta('2026-11-25 10:00:00', [[2, 2, 50]]);
+
+  const res = await ingresos({ desde: '2026-11-25', hasta: '2026-11-25' });
+
+  assert.deepEqual(res.body.meses, [{ mes: '2026-11', numero_ventas: 1, monto_total_centimos: 100 }]);
+});
+
+test('falta desde o hasta: 400 con el campo que falta', async () => {
+  const casos = [[{ hasta: '2026-11-30' }, 'desde'], [{ desde: '2026-11-01' }, 'hasta'],
+    [{ desde: '', hasta: '2026-11-30' }, 'desde'], [{}, 'desde']];
+  for (const [query, campo] of casos) {
+    const res = await ingresos(query);
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.body, { error: 'Elija la fecha de inicio y la de fin.', campo });
+  }
+});
+
+test('una fecha con otro formato o que no existe: 400 con su campo', async () => {
+  const casos = [[{ desde: '01/11/2026', hasta: '2026-11-30' }, 'desde'],
+    [{ desde: '2026-11-01', hasta: '2026-02-30' }, 'hasta'], [{ desde: '2026-11', hasta: '2026-11-30' }, 'desde']];
+  for (const [query, campo] of casos) {
+    const res = await ingresos(query);
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.body, { error: 'La fecha debe tener el formato AAAA-MM-DD.', campo });
+  }
+});
+
+test('desde posterior a hasta: 400 con campo desde', async () => {
+  const res = await ingresos({ desde: '2026-12-01', hasta: '2026-11-30' });
+
+  assert.equal(res.status, 400);
+  assert.deepEqual(res.body, { error: 'La fecha de inicio no puede ser posterior a la de fin.', campo: 'desde' });
+});
+
+// Productos más vendidos por periodo (#113, HU-09 CA2 y CA3)
+
+const masVendidos = (query) => request(app).get('/api/reportes/mas-vendidos').query(query);
+
+test('ordena los productos por unidades, sumando todos sus lotes (HU-09 CA2)', async () => {
+  venta('2026-11-10 10:00:00', [[1, 4, 50], [2, 2, 50], [3, 3, 120]]);
+  venta('2026-11-20 10:00:00', [[2, 10, 50], [4, 5, 30]]);
+
+  const res = await masVendidos({ desde: '2026-11-01', hasta: '2026-11-30' });
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, {
+    desde: '2026-11-01',
+    hasta: '2026-11-30',
+    productos: [
+      { producto_id: 1, nombre: 'Paracetamol 500 mg', unidades: 16, monto_centimos: 800 },
+      { producto_id: 3, nombre: 'Ácido fólico 1 mg', unidades: 5, monto_centimos: 150 },
+      { producto_id: 2, nombre: 'Ibuprofeno 400 mg', unidades: 3, monto_centimos: 360 },
+    ],
+  });
+});
+
+test('en empate de unidades ordena por nombre en español', async () => {
+  venta('2026-11-10 10:00:00', [[2, 4, 50], [3, 4, 120], [4, 4, 30]]);
+
+  const res = await masVendidos({ desde: '2026-11-10', hasta: '2026-11-10' });
+
+  assert.deepEqual(res.body.productos.map((p) => p.nombre),
+    ['Ácido fólico 1 mg', 'Ibuprofeno 400 mg', 'Paracetamol 500 mg']);
+});
+
+test('usa el precio guardado de cada venta y respeta las fechas inclusivas', async () => {
+  venta('2026-10-31 23:59:59', [[2, 50, 50]]);
+  venta('2026-11-01 00:00:00', [[2, 2, 50]]);
+  db.prepare('UPDATE producto SET precio_centimos = 80 WHERE id = 1').run();
+  venta('2026-11-30 23:59:59', [[2, 3, 80]]);
+  venta('2026-12-01 00:00:00', [[2, 70, 80]]);
+
+  const res = await masVendidos({ desde: '2026-11-01', hasta: '2026-11-30' });
+
+  assert.deepEqual(res.body.productos,
+    [{ producto_id: 1, nombre: 'Paracetamol 500 mg', unidades: 5, monto_centimos: 2 * 50 + 3 * 80 }]);
+});
+
+test('no limita la lista: devuelve todos los productos vendidos', async () => {
+  const insertar = db.prepare(`INSERT INTO producto (id, nombre, accion_terapeutica, tipo, precio_centimos)
+    VALUES (?, ?, 'Prueba', 'generico', 10)`);
+  const lote = db.prepare(`INSERT INTO lote (id, producto_id, numero_lote, fecha_vencimiento, cantidad_recibida)
+    VALUES (?, ?, ?, '2028-01-01', 100)`);
+  const lineas = [];
+  for (let i = 0; i < 12; i++) {
+    insertar.run(100 + i, `Producto ${String(i).padStart(2, '0')}`);
+    lote.run(100 + i, 100 + i, `L-${i}`);
+    lineas.push([100 + i, i + 1, 10]);
+  }
+  venta('2026-11-15 10:00:00', lineas);
+
+  const res = await masVendidos({ desde: '2026-11-15', hasta: '2026-11-15' });
+
+  assert.equal(res.body.productos.length, 12);
+  assert.equal(res.body.productos[0].nombre, 'Producto 11');
+});
+
+test('un rango sin ventas devuelve productos vacío (HU-09 CA3)', async () => {
+  venta('2026-09-15 10:00:00', [[2, 5, 50]]);
+
+  const res = await masVendidos({ desde: '2026-11-01', hasta: '2026-11-30' });
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { desde: '2026-11-01', hasta: '2026-11-30', productos: [] });
+});
+
+test('valida el periodo igual que los ingresos', async () => {
+  const casos = [
+    [{ hasta: '2026-11-30' }, 'Elija la fecha de inicio y la de fin.', 'desde'],
+    [{ desde: '2026-11-01', hasta: '30/11/2026' }, 'La fecha debe tener el formato AAAA-MM-DD.', 'hasta'],
+    [{ desde: '2026-12-01', hasta: '2026-11-30' }, 'La fecha de inicio no puede ser posterior a la de fin.', 'desde'],
+  ];
+  for (const [query, error, campo] of casos) {
+    const res = await masVendidos(query);
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.body, { error, campo });
+  }
+});
