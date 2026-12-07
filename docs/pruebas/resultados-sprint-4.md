@@ -47,7 +47,7 @@ Estados posibles: **Pendiente** (aún no se ejecuta), **Pasa**, **Falla** y **No
 
 | ID | Qué se prueba | Resultado esperado | Resultado obtenido | Estado |
 |---|---|---|---|---|
-| F-1 | Regresión de los Sprints 1–3 (ingreso de lote, lote duplicado, stock, venta con varios lotes, clasificación) | Sin defectos críticos | | Pendiente |
+| F-1 | Regresión de los Sprints 1–3 (ingreso de lote, lote duplicado, stock, venta con varios lotes, clasificación) | Sin defectos críticos | Ejecutada el 2026-12-06 por Jose en WSL con Node del sistema sobre `main` en `5932e64`, con las bases «ventas» (`scripts/datos-prueba-ventas.js`) y de stock. Pasos 0 a 9, R-2 a R-5, verificación transversal (Paracetamol 85, Amoxicilina 61, Ibuprofeno 4, Loratadina 35, Omeprazol 17) y CP-HU07-1 a 3 coinciden con lo esperado. R-1 se hizo sin `iniciar.bat`; se completa en F-2. Sin capturas de pantalla; verificada por Jose. | **Pasa** (parcial: falta `iniciar.bat` en F-2) |
 | F-2 | Instalación con `empaquetar.bat` y `docs/instalacion.md`, sin internet (RNF-01) | Abre y funciona en la laptop real | | Pendiente |
 | F-3 | Usabilidad con la propietaria y una técnica (RNF-04): venta, ingreso de lote y consulta de stock sin manual | Tareas completadas sin ayuda anotadas | | Pendiente |
 | F-4 | Copia y restauración del archivo de datos en una USB (RNF-03) | El dato sobrevive a la restauración | | Pendiente |
