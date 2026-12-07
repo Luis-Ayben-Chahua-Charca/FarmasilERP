@@ -14,6 +14,7 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 ## [Unreleased]
 
 ### Added
+- Pestaña Por periodo en W5 Reportes: filtro de fecha de inicio y fin con botón «Generar», validación de fechas bajo el campo, resumen de ventas y monto total, desglose mensual de ingresos (con ceros en meses sin ventas), los 10 productos más vendidos por unidades y estado vacío cuando no hay ventas (#114).
 - Integración de HU-03 Reporte diario de ventas: boceto W5, API del reporte diario y pestaña Del día con totales, productos vendidos y detalle por venta, estado sin ventas y consulta de solo lectura; verificación de aceptación de QA en #20 (CP-HU03-1 a CP-HU03-3 pasan), con resultados en `docs/pruebas/resultados-sprint-4.md` (#18).
 - API de productos más vendidos `GET /api/reportes/mas-vendidos?desde=&hasta=`: todos los productos del periodo con sus unidades y monto, sumando sus lotes, de mayor a menor y por nombre en empate, con la misma validación de fechas que los ingresos (#113).
 - API de ingresos por periodo `GET /api/reportes/ingresos?desde=&hasta=`: total y una fila por cada mes del rango, incluidos los meses en 0, con fechas inclusivas y `400` si falta una fecha, tiene otro formato o el inicio es posterior al fin; la validación del periodo queda lista para #113 (#112).
