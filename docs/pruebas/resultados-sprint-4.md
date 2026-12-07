@@ -8,12 +8,12 @@ Estados posibles: **Pendiente** (aún no se ejecuta), **Pasa**, **Falla** y **No
 
 | Campo | HU-06 | HU-03 | HU-09 |
 |---|---|---|---|
-| Fecha | 2026-11-24 | 2026-11-24 | Pendiente |
+| Fecha | 2026-11-24 | 2026-11-24 | 2026-12-06 |
 | Probado por | Jose | Jose | Jose |
-| Rama o commit probado | `main` en el commit `76f8eb6` | `main` en el commit `76f8eb6` | Pendiente |
-| Equipo y sistema operativo | Laptop con Windows; ejecutado en Linux WSL2 | Igual que HU-06 | Pendiente |
+| Rama o commit probado | `main` en el commit `76f8eb6` | `main` en el commit `76f8eb6` | `main` en el commit `bf27379` |
+| Equipo y sistema operativo | Laptop con Windows; ejecutado en Linux WSL2 | Igual que HU-06 | Igual que HU-06 |
 | Node.js | Node v24.22.1 del sistema (WSL), no el portátil de `iniciar.bat` | Igual que HU-06 | Igual que HU-06 |
-| Navegador | Chrome 158.0.8127.37 | Igual que HU-06 | Pendiente |
+| Navegador | Chrome 158.0.8127.37 | Igual que HU-06 | Chrome (el mismo de HU-06) |
 | Internet | Sin conexión | Sin conexión | Sin conexión |
 | Base de datos | Base «reportes» de `casos-sprint-4.md`, cargada con un script local de prueba (`datos/prueba-reportes.db`) | Igual que HU-06 | Base «reportes» |
 
@@ -39,11 +39,10 @@ Estados posibles: **Pendiente** (aún no se ejecuta), **Pasa**, **Falla** y **No
 
 | Caso | Criterio | Resultado esperado | Resultado obtenido | Estado | Evidencia |
 |---|---|---|---|---|---|
-| CP-HU09-1 | CA1 — Ingresos del periodo | 5 ventas y S/ 32.20; suma de diarios igual al periodo | | Pendiente | |
-| CP-HU09-2 | CA2 — Más vendidos | Paracetamol 30 u., Amoxicilina 9 u., Ibuprofeno 8 u. | | Pendiente | |
-| CP-HU09-3 | CA3 — Periodo sin ventas | Aviso de que no hay datos y S/ 0.00 | | Pendiente | |
-| CP-HU09-4 | Fechas inválidas | Mensajes del contrato; no se muestra ningún reporte | | Pendiente | |
-
+| CP-HU09-1 | CA1 — Ingresos del periodo | 5 ventas y S/ 32.20; suma de diarios igual al periodo | 15/10 a 03/12: 5 ventas y S/ 32.20; octubre S/ 10.00, noviembre S/ 16.20, diciembre S/ 6.00. 15/09 a 31/10: 2026-09 en S/ 0.00 y 2026-10 en S/ 10.00. Suma de diarios igual al periodo. | **Pasa** | [CP-HU09-1-periodo](evidencias-s4/CP-HU09-1-periodo.png) |
+| CP-HU09-2 | CA2 — Más vendidos | Paracetamol 30 u., Amoxicilina 9 u., Ibuprofeno 8 u. | Paracetamol 30 u., Amoxicilina 9 u. e Ibuprofeno 8 u., de mayor a menor. | **Pasa** | [CP-HU09-2-mas-vendidos](evidencias-s4/CP-HU09-2-mas-vendidos.png) |
+| CP-HU09-3 | CA3 — Periodo sin ventas | Aviso de que no hay datos y S/ 0.00 | 01/09 a 30/09: aviso de que no hay datos y totales en S/ 0.00. | **Pasa** | [CP-HU09-3-sin-ventas](evidencias-s4/CP-HU09-3-sin-ventas.png) |
+| CP-HU09-4 | Fechas inválidas | Mensajes del contrato; no se muestra ningún reporte | Inicio posterior al fin y fecha vacía: se muestran los mensajes del contrato y ningún reporte. | **Pasa** | [CP-HU09-4-fechas](evidencias-s4/CP-HU09-4-fechas.png) |
 ## Pruebas finales (1–2/12)
 
 | ID | Qué se prueba | Resultado esperado | Resultado obtenido | Estado |
@@ -57,10 +56,9 @@ Estados posibles: **Pendiente** (aún no se ejecuta), **Pasa**, **Falla** y **No
 
 | Prueba | Issue | Resultado de `npm test` | Estado |
 |---|---|---|---|
-| `test/reportes-aceptacion.test.js` | #115 | | Pendiente |
-| `test/reportes.test.js` | #110, #112, #113 | | Pendiente |
-| `test/productos.test.js` (edición) | #105 | | Pendiente |
-
+| `test/reportes-aceptacion.test.js` | #115 | 8 de 8 pasan (2026-12-06, commit `82ac65f`) | **Pasa** |
+| `test/reportes.test.js` | #110, #112, #113 | 23 de 23 pasan (2026-12-06, commit `82ac65f`) | **Pasa** |
+| `test/productos.test.js` (edición) | #105 | 15 de 15 pasan (2026-12-06, commit `82ac65f`) | **Pasa** |
 ## Observaciones de QA
 
 | N.º | Observación | Decisión |

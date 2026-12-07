@@ -14,6 +14,7 @@ Categorías: **Added** (nuevo), **Changed** (cambios en algo existente), **Depre
 ## [Unreleased]
 
 ### Added
+- Pruebas automatizadas de aceptación de las APIs de reportes en `test/reportes-aceptacion.test.js`: reporte diario con y sin ventas, suma de diarios igual al ingreso del periodo y a sus meses, meses en 0, más vendidos por unidades, rango sin ventas, precio histórico tras editar un producto y fechas inválidas, con ventas creadas por `POST /api/ventas` y base en memoria (#115).
 - Integración de HU-09 Reportes gerenciales: API de ingresos por periodo con desglose mensual (#112), API de productos más vendidos (#113) y pestaña Por periodo de W5 (#114), con fechas inclusivas, meses sin ventas en 0, los 10 más vendidos de mayor a menor y aviso cuando no hay ventas (#19).
 - Pestaña Por periodo en W5 Reportes: filtro de fecha de inicio y fin con botón «Generar», validación de fechas bajo el campo, resumen de ventas y monto total, desglose mensual de ingresos (con ceros en meses sin ventas), los 10 productos más vendidos por unidades y estado vacío cuando no hay ventas (#114).
 - Integración de HU-03 Reporte diario de ventas: boceto W5, API del reporte diario y pestaña Del día con totales, productos vendidos y detalle por venta, estado sin ventas y consulta de solo lectura; verificación de aceptación de QA en #20 (CP-HU03-1 a CP-HU03-3 pasan), con resultados en `docs/pruebas/resultados-sprint-4.md` (#18).
