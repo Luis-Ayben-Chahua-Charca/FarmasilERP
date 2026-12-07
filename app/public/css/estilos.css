@@ -429,7 +429,13 @@ html, body {
 }
 
 /* ---- Reportes W5: Del día (#111); Por periodo se completa en #114 ---- */
-.reportes { max-width: 716px; }
+.reportes {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 720px;
+}
 .reportes [hidden] { display: none; }
 
 .reportes-pestanas {
@@ -469,7 +475,7 @@ html, body {
 .reportes-resumen-item {
   flex: 1;
   min-width: 130px;
-  background: var(--color-superficie);
+  background: var(--color-fondo);
   border: 1px solid var(--color-borde);
   border-radius: 8px;
   padding: 16px;
@@ -493,4 +499,26 @@ html, body {
   color: var(--color-texto-suave);
   text-align: center;
   margin: 0 0 8px;
+}
+
+/* ---- Reportes W5: pestaña Por periodo (#114) ---- */
+.reportes-periodo-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.reportes-periodo-barra .campo {
+  flex: 1;
+  min-width: 170px;
+  margin-bottom: 0;
+}
+
+.reportes-periodo-barra .boton-principal {
+  width: auto;
+  min-height: 48px;
+  padding: 10px 20px;
+  margin-top: 25px;
 }
